@@ -1,0 +1,22 @@
+spring:
+  jackson:
+    default-property-inclusion: non-null      
+  config:
+    activate:
+      on-profile: default
+server:
+  port: ${PORT}  
+  servlet:
+    context-path: ${BASE_PATH}
+app:
+  token-expiration: ${TOKEN_EXPIRATION}
+  secret-jwt: ${SECRET_JWT}
+  #docker-image-for-test: ${DOCKER_IMAGE_X_TEST:osixia/openldap:1.5.0}
+  docker-image-for-test: ${DOCKER_IMAGE_X_TEST:477873957424.dkr.ecr.us-east-1.amazonaws.com/base_test_openldap:1.5.0}
+  ldap-time-out-ms: ${LDAP_TIMEOUT:2000}
+  audit-logs-url: ${AUDIT_LOGS_URL}
+  ldap-servers:
+    - domain-name: ${LDAP1_DOMAIN_NAME}
+      url: ${LDAP1_URL}
+    - domain-name: ${LDAP2_DOMAIN_NAME}
+      url:  ${LDAP2_URL}

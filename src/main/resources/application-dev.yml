@@ -1,0 +1,20 @@
+spring:
+  jackson:
+    default-property-inclusion: non-null
+  config:
+    activate:
+      on-profile: dev
+server:
+  port: 4000
+  servlet:
+    context-path: /v1
+app:
+  token-expiration: 500000
+  secret-jwt: JDIlQSZqNCF4VCQyJUEmajQheFQkMiVBJmo0IXhUJDIlQSZqNCF4VA==
+  docker-image-for-test: ${DOCKER_IMAGE_X_TEST:osixia/openldap:1.5.0}
+  audit-logs-url: http://localhost:8405
+  ldap-servers:
+    - domain-name: net02.com.ar
+      url: ldap://172.16.1.72:7880
+    - domain-name: net01.intra
+      url: ldap://172.16.1.100:389
