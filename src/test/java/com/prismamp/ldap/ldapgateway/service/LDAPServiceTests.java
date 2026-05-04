@@ -666,4 +666,41 @@ public class LDAPServiceTests {
         verify(auditLogService, times(1)).logAudit("MODIFY", "Desbloquear usuario: " + samAccountNameTest, requestUser);
     }
 
+    @Test
+    public void testUpdateUserAttributes() throws NamingException {
+        AdmConnConf.RequestUser requestUser = new AdmConnConf.RequestUser();
+        String usernameTest = "usernameTest";
+        requestUser.setUsername(usernameTest);
+        requestUser.setApplicationCode("APP_CODE_TEST");
+        AdmConnConf config = new AdmConnConf();
+        String hostTest = "172.16.1.72";
+        config.setHost(hostTest);
+        config.setRequestUser(requestUser);
+        LDAPS ldapMock = mock(LDAPS.class);
+        when(ldapContextFactory.createConnection(argThat(admConnConf -> {
+            Assertions.assertEquals(hostTest, admConnConf.getHost());
+            Assertions.assertEquals(requestUser, admConnConf.getRequestUser());
+            return true;
+        }))).thenReturn(ldapMock);
+        String ouTest = "OU=GroupOuTest";
+        String givenName = "Juan";
+        String sn = "Perez";
+        String mail = "juan.perez@test.com";
+        String dni = "30111222";
+        doNothing().when(ldapMock).updateUserAttributes(usernameTest, ouTest, givenName, sn, mail, "Juan Perez", dni);
+        doNothing().when(ldapMock).close();
+        doNothing().when(auditLogService).logAudit(anyString(), anyString(), any(AdmConnConf.RequestUser.class));
+
+        this.ldapService.updateUserAttributes(config, usernameTest, ouTest, givenName, sn, mail, dni);
+
+        verify(ldapContextFactory, times(1)).createConnection(argThat(admConnConf -> {
+            Assertions.assertEquals(hostTest, admConnConf.getHost());
+            Assertions.assertEquals(requestUser, admConnConf.getRequestUser());
+            return true;
+        }));
+        verify(ldapMock, times(1)).updateUserAttributes(usernameTest, ouTest, givenName, sn, mail, "Juan Perez", dni);
+        verify(ldapMock, times(1)).close();
+        verify(auditLogService, times(1)).logAudit("MODIFY", "Actualizar atributos usuario: " + usernameTest, requestUser);
+    }
+
 }
