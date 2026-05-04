@@ -315,4 +315,19 @@ public class LDAPService {
 		}
 	}
 
+	public void updateUserAttributes(AdmConnConf config, String userName, String ou, String givenName, String sn,
+			String mail, String dni) throws NamingException {
+		LDAPS ldapConn = this.ldapContextFactory.createConnection(config);
+		try {
+			String displayName = null;
+			if (givenName != null && sn != null) {
+				displayName = givenName + " " + sn;
+			}
+			ldapConn.updateUserAttributes(userName, ou, givenName, sn, mail, displayName, dni);
+			this.auditLogService.logAudit("MODIFY", "Actualizar atributos usuario: " + userName, config.getRequestUser());
+		} finally {
+			ldapConn.close();
+		}
+	}
+
 }

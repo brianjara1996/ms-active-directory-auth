@@ -213,6 +213,46 @@ public class LDAPS {
 
 	}
 
+	public void updateUserAttributes(String userName, String ou, String givenName, String sn, String mail,
+			String displayName, String dni) throws NamingException {
+		SearchControls searchCtls = new SearchControls();
+		searchCtls.setSearchScope(SearchControls.SUBTREE_SCOPE);
+		String searchFilter = "(&(objectClass=user)(sAMAccountName=" + userName + "))";
+		NamingEnumeration<SearchResult> answer = connection.search(ou, searchFilter, searchCtls);
+
+		SearchResult sr = null;
+		while (answer.hasMore()) {
+			sr = answer.next();
+			if (sr.getAttributes().get("sAMAccountName").get().equals(userName)) {
+				break;
+			}
+		}
+
+		if (sr == null) {
+			throw new NamingException("User not found");
+		}
+
+		List<ModificationItem> mods = new ArrayList<>();
+		addReplaceModIfPresent(mods, "givenName", givenName);
+		addReplaceModIfPresent(mods, "sn", sn);
+		addReplaceModIfPresent(mods, "mail", mail);
+		addReplaceModIfPresent(mods, "displayName", displayName);
+		addReplaceModIfPresent(mods, "description", dni);
+
+		if (mods.isEmpty()) {
+			return;
+		}
+
+		String distinguishedName = (String) sr.getAttributes().get("distinguishedName").get();
+		connection.modifyAttributes(distinguishedName, mods.toArray(new ModificationItem[0]));
+	}
+
+	private void addReplaceModIfPresent(List<ModificationItem> mods, String attributeName, String value) {
+		if (value != null) {
+			mods.add(new ModificationItem(DirContext.REPLACE_ATTRIBUTE, new BasicAttribute(attributeName, value)));
+		}
+	}
+
 	public void modificationGroup(String groupDn, String userDn, int action) {
 
 		ModificationItem[] roleMods = new ModificationItem[] {

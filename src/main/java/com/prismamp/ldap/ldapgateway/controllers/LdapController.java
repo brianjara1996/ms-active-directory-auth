@@ -216,6 +216,12 @@ public class LdapController extends AuthController {
 		if(body.getUserData().getUnlock()!= null && body.getUserData().getUnlock()) {
 			ldapService.unlockUser(configuration, ou , body.getUserData().getUserName());
 		}
+		if (body.getUserData().getGivenName() != null || body.getUserData().getSn() != null
+				|| body.getUserData().getEmail() != null || body.getUserData().getDni() != null) {
+			ldapService.updateUserAttributes(configuration, body.getUserData().getUserName(), ou,
+					body.getUserData().getGivenName(), body.getUserData().getSn(),
+					body.getUserData().getEmail(), body.getUserData().getDni());
+		}
 		return new PostLdapUserResponse("ok");
 	}
 	
